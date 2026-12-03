@@ -126,11 +126,9 @@ const animationDirection: RuleCheck = makeUnionRule(
   makeLiteralRule('alternate'),
   makeLiteralRule('alternate-reverse'),
 );
-const animationFillMode: RuleCheck = makeUnionRule(
-  makeLiteralRule('none'),
-  makeLiteralRule('forwards'),
-  makeLiteralRule('backwards'),
-  makeLiteralRule('both'),
+const animationFillMode: RuleCheck = makeRegExRule(
+  /^[\t\n\f\r ]*(?:none|forwards|backwards|both)(?:[\t\n\f\r ]*,[\t\n\f\r ]*(?:none|forwards|backwards|both))*[\t\n\f\r ]*$/i,
+  'a comma-separated list of none, forwards, backwards, or both',
 );
 const animationIterationCount: RuleCheck = makeUnionRule(
   makeLiteralRule('infinite'),
@@ -1426,7 +1424,11 @@ const writingMode: RuleCheck = makeUnionRule(
   makeLiteralRule('sideways-lr'),
   svgWritingMode,
 );
-const zIndex: RuleCheck = makeUnionRule(makeLiteralRule('auto'), isNumber);
+const zIndex: RuleCheck = makeUnionRule(
+  makeLiteralRule('auto'),
+  isCSSVariable,
+  isNumber,
+);
 const alignmentBaseline: RuleCheck = makeUnionRule(
   makeLiteralRule('auto'),
   makeLiteralRule('baseline'),
@@ -1589,6 +1591,7 @@ const SupportedVendorSpecificCSSProperties = {
   MozOsxFontSmoothing: makeLiteralRule('grayscale') as RuleCheck,
   WebkitFontSmoothing: makeLiteralRule('antialiased') as RuleCheck,
   WebkitAppearance: appearance,
+  WebkitBackdropFilter: backdropFilter,
   WebkitTapHighlightColor: color,
   WebkitOverflowScrolling: makeLiteralRule('touch') as RuleCheck,
 
@@ -2400,6 +2403,10 @@ export const pseudoClassesAndAtRules: RuleCheck = makeUnionRule(
   makeLiteralRule(':active'),
   makeLiteralRule(':visited'),
   makeLiteralRule(':disabled'),
+  makeRegExRule(
+    /^:dir\([\t\n\f\r ]*(?:ltr|rtl)[\t\n\f\r ]*\)$/i,
+    ':dir(ltr) or :dir(rtl)',
+  ),
   makeRegExRule(/^@media/, 'a media query'),
   makeRegExRule(/^@container/, 'a media query'),
   makeRegExRule(/^@supports/, 'a supports query'),

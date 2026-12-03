@@ -14,25 +14,46 @@ import type {
   RuleResponse,
   Variables,
 } from '../stylex-valid-styles';
-import type { Expression, Pattern } from 'estree';
+import type { Expression, Pattern, Property } from 'estree';
+/*:: import { Rule } from 'eslint'; */
 import makeVariableCheckingRule from '../utils/makeVariableCheckingRule';
+import evaluate from '../utils/evaluate';
+import getSourceCode from '../utils/getSourceCode';
 
 function isCSSVariable(
   node: Expression | Pattern,
-  _variables?: Variables,
+  variables?: Variables,
+  _prop?: $ReadOnly<Property>,
+  context?: Rule.RuleContext,
 ): RuleResponse {
-  if (node.type === 'Literal') {
-    const val = node.value;
-    if (val != null && typeof val === 'string') {
+  let val = node.type === 'Literal' ? node.value : null;
+  if (node.type === 'TemplateLiteral') {
+    val = node.quasis[0].value.cooked;
+    const sourceCode = context != null ? getSourceCode(context) : undefined;
+    for (let index = 0; index < node.expressions.length; index += 1) {
+      const resolved = evaluate(node.expressions[index], variables, sourceCode);
+      const suffix = node.quasis[index + 1].value.cooked;
       if (
-        typeof val === 'string' &&
-        val.startsWith('var(') &&
-        val.endsWith(')') &&
-        val.substring(4, val.length - 1).match(/--\S/) !== null // too many characters are valid css variables, lets just check for --
+        resolved == null ||
+        resolved === 'ARG' ||
+        typeof val !== 'string' ||
+        suffix == null ||
+        (typeof resolved.value !== 'string' &&
+          typeof resolved.value !== 'number')
       ) {
-        return undefined;
+        val = null;
+        break;
       }
+      val += String(resolved.value) + suffix;
     }
+  }
+  if (
+    typeof val === 'string' &&
+    val.startsWith('var(') &&
+    val.endsWith(')') &&
+    val.substring(4, val.length - 1).match(/--\S/) !== null // too many characters are valid css variables, lets just check for --
+  ) {
+    return undefined;
   }
   return {
     message: 'a CSS Variable',
