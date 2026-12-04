@@ -1426,7 +1426,11 @@ const writingMode: RuleCheck = makeUnionRule(
   makeLiteralRule('sideways-lr'),
   svgWritingMode,
 );
-const zIndex: RuleCheck = makeUnionRule(makeLiteralRule('auto'), isNumber);
+const zIndex: RuleCheck = makeUnionRule(
+  makeLiteralRule('auto'),
+  isCSSVariable,
+  isNumber,
+);
 const alignmentBaseline: RuleCheck = makeUnionRule(
   makeLiteralRule('auto'),
   makeLiteralRule('baseline'),
@@ -1589,6 +1593,7 @@ const SupportedVendorSpecificCSSProperties = {
   MozOsxFontSmoothing: makeLiteralRule('grayscale') as RuleCheck,
   WebkitFontSmoothing: makeLiteralRule('antialiased') as RuleCheck,
   WebkitAppearance: appearance,
+  WebkitBackdropFilter: backdropFilter,
   WebkitTapHighlightColor: color,
   WebkitOverflowScrolling: makeLiteralRule('touch') as RuleCheck,
 
